@@ -33,7 +33,7 @@ class DanikView @JvmOverloads constructor(
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { isFilterBitmap = true }
     private val shadowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x1C000000 }
     private val notePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
-    private val bubblePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x991B6EF3 }
+    private val bubblePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x551B6EF3.toInt() }
 
     private var idleFrames: Array<Bitmap>? = null
     private var talkFrames: Array<Bitmap>? = null

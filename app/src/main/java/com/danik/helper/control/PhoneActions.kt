@@ -330,7 +330,7 @@ object PhoneActions {
             val m = minute.coerceIn(0, 59)
             val i = Intent(AlarmClock.ACTION_SET_ALARM).apply {
                 putExtra(AlarmClock.EXTRA_HOUR, h)
-                putExtra(AlarmClock.EXTRA_MINUTE, m)
+                putExtra(AlarmClock.EXTRA_MINUTES, m)
                 putExtra(AlarmClock.EXTRA_MESSAGE, "Будильник от Даника 😴")
                 putExtra(AlarmClock.EXTRA_SKIP_UI, false)
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

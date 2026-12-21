@@ -230,29 +230,25 @@ class FloatingDanikService : Service() {
     private fun openPanel() {
         try {
             if (panelAdded) return
-            var view = panelView
-            if (view == null) {
-                view = LayoutInflater.from(uiContext).inflate(R.layout.overlay_panel, null)
-                panelView = view
-            }
+            val v: View = panelView ?: LayoutInflater.from(uiContext).inflate(R.layout.overlay_panel, null).also { panelView = it }
 
-            panelDanik = view.findViewById(R.id.panelDanik)
+            panelDanik = v.findViewById(R.id.panelDanik)
             panelDanik?.setMode(engine.computeMode())
-            overlayReply = view.findViewById(R.id.txtOverlayReply)
-            overlaySub = view.findViewById(R.id.txtOverlaySub)
-            val scroll = view.findViewById<View>(R.id.txtOverlayReply).parent as? ScrollView
+            overlayReply = v.findViewById(R.id.txtOverlayReply)
+            overlaySub = v.findViewById(R.id.txtOverlaySub)
+            val scroll = v.findViewById<View>(R.id.txtOverlayReply).parent as? ScrollView
             replyScroll = scroll
 
-            view.findViewById<View>(R.id.btnPanelClose).setOnClickListener { hideEverything() }
-            view.findViewById<View>(R.id.btnPanelDance).setOnClickListener { engine.send("Станцуй!") }
-            view.findViewById<View>(R.id.panelDanik).setOnClickListener { closePanelInternal() }
-            view.findViewById<View>(R.id.btnOvHome).setOnClickListener { PhoneActions.toast(this, PhoneActions.pressHome(this)) }
-            view.findViewById<View>(R.id.btnOvBack).setOnClickListener { PhoneActions.toast(this, PhoneActions.pressBack(this)) }
-            view.findViewById<View>(R.id.btnOvApp).setOnClickListener {
+            v.findViewById<View>(R.id.btnPanelClose).setOnClickListener { hideEverything() }
+            v.findViewById<View>(R.id.btnPanelDance).setOnClickListener { engine.send("Станцуй!") }
+            v.findViewById<View>(R.id.panelDanik).setOnClickListener { closePanelInternal() }
+            v.findViewById<View>(R.id.btnOvHome).setOnClickListener { PhoneActions.toast(this, PhoneActions.pressHome(this)) }
+            v.findViewById<View>(R.id.btnOvBack).setOnClickListener { PhoneActions.toast(this, PhoneActions.pressBack(this)) }
+            v.findViewById<View>(R.id.btnOvApp).setOnClickListener {
                 startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             }
 
-            val edit = view.findViewById<EditText>(R.id.editOverlayInput)
+            val edit = v.findViewById<EditText>(R.id.editOverlayInput)
             val doSend = {
                 val txt = edit.text?.toString()?.trim().orEmpty()
                 if (txt.isNotEmpty()) {
@@ -260,7 +256,7 @@ class FloatingDanikService : Service() {
                     engine.send(txt)
                 }
             }
-            view.findViewById<View>(R.id.btnOverlaySend).setOnClickListener { doSend() }
+            v.findViewById<View>(R.id.btnOverlaySend).setOnClickListener { doSend() }
             edit.setOnEditorActionListener { _, actionId, event ->
                 if (actionId == EditorInfo.IME_ACTION_SEND || (event != null && event.keyCode == KeyEvent.KEYCODE_ENTER && event.action == KeyEvent.ACTION_DOWN)) {
                     doSend()
@@ -269,10 +265,10 @@ class FloatingDanikService : Service() {
             }
 
             val panelWidth = minOf(dp(320), screenW() - dp(24))
-            val lp = view.layoutParams
+            val lp = v.layoutParams
             if (lp != null) {
                 lp.width = panelWidth
-                view.layoutParams = lp
+                v.layoutParams = lp
             }
 
             val params = WindowManager.LayoutParams(
@@ -294,7 +290,7 @@ class FloatingDanikService : Service() {
                 softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
             }
             panelParams = params
-            wm.addView(view, params)
+            wm.addView(v, params)
             panelAdded = true
             updatePanelText()
         } catch (e: Exception) {
