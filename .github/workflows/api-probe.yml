@@ -1,0 +1,52 @@
+name: API Probe
+on:
+  push:
+    branches:
+      - arena/e931786c-tgdgvdgehgbdkebw7271
+    paths:
+      - '.github/workflows/api-probe.yml'
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Inspect public xKiro model catalog and test models
+        env:
+          XKIRO_KEY: sk-xt-29e928165902a255a0868e88c343fb86d96429afa4e3a0fe
+        run: |
+          curl -sS --max-time 30 https://api.xkiro.com/v1/models -o /tmp/models.json
+          python3 - <<'PY'
+          import json, os, urllib.request, urllib.error
+          data = json.load(open('/tmp/models.json'))
+          models = data.get('data', []) if isinstance(data, dict) else []
+          print('Total models:', len(models))
+          ids = [m.get('id', '') for m in models]
+          for kw in ['muse', 'ember', 'qwen3.5', 'flash']:
+              print('--- matching', kw)
+              print('\n'.join(sorted(i for i in ids if kw in i.lower())[:60]) or '(none)')
+          key = os.environ.get('XKIRO_KEY', '')
+          print('Key len:', len(key))
+          for model in ['meta/muse-ember-1.1:free', 'qwen/qwen3.5-flash:free']:
+              body = json.dumps({
+                  'model': model,
+                  'messages': [{'role': 'user', 'content': 'Reply with just: OK'}],
+                  'max_tokens': 32,
+                  'stream': False
+              }).encode()
+              req = urllib.request.Request(
+                  'https://api.xkiro.com/v1/chat/completions',
+                  data=body,
+                  headers={'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json'},
+                  method='POST'
+              )
+              try:
+                  with urllib.request.urlopen(req, timeout=60) as r:
+                      txt = r.read().decode('utf-8', 'replace')
+                      print(model, 'HTTP', r.status, '->', txt[:700].replace(key, '***'))
+              except urllib.error.HTTPError as e:
+                  txt = e.read().decode('utf-8', 'replace')
+                  print(model, 'HTTP', e.code, 'ERR ->', txt[:700].replace(key, '***'))
+              except Exception as e:
+                  print(model, 'EXC ->', repr(e))
+          PY
