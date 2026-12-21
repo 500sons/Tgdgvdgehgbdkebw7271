@@ -1,0 +1,349 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/colorSurface">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="20dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:layout_marginBottom="8dp"
+            android:text="Управление телефоном • без root"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:textColor="?attr/colorOnSurface" />
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            app:cardCornerRadius="24dp"
+            app:cardElevation="1dp"
+            app:contentPadding="16dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="🫧 Поверх приложений"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    android:textColor="?attr/colorOnSurface" />
+                <TextView
+                    android:id="@+id/txtPermOverlay"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:textSize="13sp"
+                    android:textColor="?attr/colorOnSurfaceVariant" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnGrantOverlay"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="Разрешить показ поверх приложений" />
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/switchOverlayPhone"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="Плавающий пузырь Даника включён"
+                    android:textColor="?attr/colorOnSurface" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="?attr/colorOutline"
+                    android:alpha="0.2"
+                    android:layout_marginTop="12dp"
+                    android:layout_marginBottom="12dp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="🦾 Управление экраном (спец. возможности)"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    android:textColor="?attr/colorOnSurface" />
+                <TextView
+                    android:id="@+id/txtPermA11y"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:layout_marginBottom="4dp"
+                    android:textSize="13sp"
+                    android:lineSpacingExtra="2dp"
+                    android:textColor="?attr/colorOnSurfaceVariant" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnGrantA11y"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="Включить в настройках спец. возможностей" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="?attr/colorOutline"
+                    android:alpha="0.2"
+                    android:layout_marginTop="12dp"
+                    android:layout_marginBottom="12dp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="📂 Доступ к файлам"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    android:textColor="?attr/colorOnSurface" />
+                <TextView
+                    android:id="@+id/txtPermFiles"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:textSize="13sp"
+                    android:textColor="?attr/colorOnSurfaceVariant" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnGrantFiles"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="Дать доступ ко всем файлам" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnGrantMedia"
+                    style="@style/SmallBtn"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="Разрешить фото, видео и музыку"
+                    app:backgroundTint="?attr/colorSecondaryContainer"
+                    android:textColor="?attr/colorOnSecondaryContainer" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="?attr/colorOutline"
+                    android:alpha="0.2"
+                    android:layout_marginTop="12dp"
+                    android:layout_marginBottom="12dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnGrantNotif"
+                    style="@style/SmallBtnTonal"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="🔔 Разрешить уведомления" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnIgnoreBattery"
+                    style="@style/SmallBtnTonal"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="🔋 Не ограничивать Даника в фоне" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            app:cardCornerRadius="24dp"
+            app:cardElevation="1dp"
+            app:contentPadding="14dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="⚡ Быстрые действия"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    android:textColor="?attr/colorOnSurface" />
+
+                <GridLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:columnCount="3">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnActHome" style="@style/SmallBtnTonal"
+                        android:layout_width="0dp" android:layout_columnWeight="1" android:layout_height="wrap_content"
+                        android:layout_margin="4dp" android:text="🏠 Домой" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnActBack" style="@style/SmallBtnTonal"
+                        android:layout_width="0dp" android:layout_columnWeight="1" android:layout_height="wrap_content"
+                        android:layout_margin="4dp" android:text="◀️ Назад" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnActRecents" style="@style/SmallBtnTonal"
+                        android:layout_width="0dp" android:layout_columnWeight="1" android:layout_height="wrap_content"
+                        android:layout_margin="4dp" android:text="📱 Недавние" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnActVolUp" style="@style/SmallBtnTonal"
+                        android:layout_width="0dp" android:layout_columnWeight="1" android:layout_height="wrap_content"
+                        android:layout_margin="4dp" android:text="🔊 Громче" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnActVolDown" style="@style/SmallBtnTonal"
+                        android:layout_width="0dp" android:layout_columnWeight="1" android:layout_height="wrap_content"
+                        android:layout_margin="4dp" android:text="🔉 Тише" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnActTorch" style="@style/SmallBtnTonal"
+                        android:layout_width="0dp" android:layout_columnWeight="1" android:layout_height="wrap_content"
+                        android:layout_margin="4dp" android:text="🔦 Фонарик" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnActShot" style="@style/SmallBtnTonal"
+                        android:layout_width="0dp" android:layout_columnWeight="1" android:layout_height="wrap_content"
+                        android:layout_margin="4dp" android:text="📸 Скриншот" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnActNotif" style="@style/SmallBtnTonal"
+                        android:layout_width="0dp" android:layout_columnWeight="1" android:layout_height="wrap_content"
+                        android:layout_margin="4dp" android:text="🔔 Шторка" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnActLock" style="@style/SmallBtnTonal"
+                        android:layout_width="0dp" android:layout_columnWeight="1" android:layout_height="wrap_content"
+                        android:layout_margin="4dp" android:text="🔒 Блок" />
+                </GridLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnReadScreen"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="👀 Даник, посмотри и расскажи, что на экране" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:layout_marginTop="6dp">
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnOpenWifi"
+                        style="@style/SmallBtnTonal"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="4dp"
+                        android:text="📶 Wi-Fi" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnOpenBluetooth"
+                        style="@style/SmallBtnTonal"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="4dp"
+                        android:layout_marginEnd="4dp"
+                        android:text="🎧 Bluetooth" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnOpenBrightness"
+                        style="@style/SmallBtnTonal"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="4dp"
+                        android:text="☀️ Экран" />
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            app:cardCornerRadius="24dp"
+            app:cardElevation="1dp"
+            app:contentPadding="16dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="👆 Нажатия и ввод текста"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    android:textColor="?attr/colorOnSurface" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="Совет: можешь прямо в чате писать «Нажми принять», «Домой», «Сделай скриншот», «Открой YouTube»."
+                    android:textSize="12.5sp"
+                    android:textColor="?attr/colorOnSurfaceVariant" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginTop="10dp">
+                    <EditText
+                        android:id="@+id/editClickText"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_height="48dp"
+                        android:hint="Текст кнопки (напр. Принять)"
+                        android:textSize="13.5sp"
+                        android:textColorHint="?attr/colorOnSurfaceVariant"
+                        android:textColor="?attr/colorOnSurface"
+                        android:backgroundTint="?attr/colorPrimary"
+                        android:singleLine="true" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnClickText"
+                        style="@style/SmallBtn"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:text="Нажать" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginTop="10dp">
+                    <EditText
+                        android:id="@+id/editTypeText"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_height="48dp"
+                        android:hint="Текст для ввода в поле на экране"
+                        android:textSize="13.5sp"
+                        android:textColorHint="?attr/colorOnSurfaceVariant"
+                        android:textColor="?attr/colorOnSurface"
+                        android:backgroundTint="?attr/colorPrimary"
+                        android:singleLine="true" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnTypeText"
+                        style="@style/SmallBtn"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:text="Ввести" />
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_background">#1B7BFF</color>
+
+    <color name="m3_primary">#1B6EF3</color>
+    <color name="m3_on_primary">#FFFFFF</color>
+    <color name="m3_primary_container">#D9E6FF</color>
+    <color name="m3_on_primary_container">#0A2A66</color>
+    <color name="m3_secondary">#53627A</color>
+    <color name="m3_on_secondary">#FFFFFF</color>
+    <color name="m3_secondary_container">#DAE4F7</color>
+    <color name="m3_on_secondary_container">#10233D</color>
+    <color name="m3_tertiary">#7A52C7</color>
+    <color name="m3_tertiary_container">#EEE4FF</color>
+    <color name="m3_on_tertiary_container">#2B125E</color>
+    <color name="m3_background">#F7F9FF</color>
+    <color name="m3_on_background">#181C24</color>
+    <color name="m3_surface">#F7F9FF</color>
+    <color name="m3_surface_variant">#DFE4F0</color>
+    <color name="m3_on_surface">#181C24</color>
+    <color name="m3_on_surface_variant">#434958</color>
+    <color name="m3_outline">#747B8C</color>
+    <color name="m3_error">#BA1A1A</color>
+    <color name="m3_error_container">#FFDAD6</color>
+    <color name="m3_on_error_container">#410002</color>
+
+    <color name="white">#FFFFFF</color>
+</resources>

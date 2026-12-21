@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/panelCard"
+    android:layout_width="320dp"
+    android:layout_height="wrap_content"
+    app:cardBackgroundColor="#FFFFFF"
+    app:cardCornerRadius="26dp"
+    app:cardElevation="10dp"
+    app:strokeColor="#C5DAFF"
+    app:strokeWidth="1dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="12dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <com.danik.helper.view.DanikView
+                android:id="@+id/panelDanik"
+                android:layout_width="64dp"
+                android:layout_height="76dp" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:layout_marginStart="4dp">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Даник"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    android:textColor="#182338" />
+                <TextView
+                    android:id="@+id/txtOverlaySub"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Спроси меня о чём угодно!"
+                    android:textSize="11.5sp"
+                    android:textColor="#5B6B85"
+                    android:maxLines="2" />
+            </LinearLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnPanelDance"
+                style="@style/SmallBtnTonal"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="🕺" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnPanelClose"
+                android:layout_width="42dp"
+                android:layout_height="42dp"
+                android:layout_marginStart="6dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minWidth="0dp"
+                android:text="✕"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                app:backgroundTint="#FFE5E8"
+                android:textColor="#C62828" />
+        </LinearLayout>
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="116dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_overlay_reply"
+            android:padding="10dp">
+            <TextView
+                android:id="@+id/txtOverlayReply"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Привет! Я Даник 👋 Спроси что-нибудь или нажми «🕺» — станцую! Крестик ✕ скроет меня полностью."
+                android:textSize="13.5sp"
+                android:textColor="#182338"
+                android:lineSpacingExtra="2dp" />
+        </ScrollView>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginTop="8dp">
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnOvHome" style="@style/SmallBtnTonal"
+                android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                android:layout_marginEnd="3dp" android:text="🏠" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnOvBack" style="@style/SmallBtnTonal"
+                android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                android:layout_marginStart="3dp" android:layout_marginEnd="3dp" android:text="◀️" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnOvApp" style="@style/SmallBtnTonal"
+                android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                android:layout_marginStart="3dp" android:text="📱" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginTop="8dp">
+            <EditText
+                android:id="@+id/editOverlayInput"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="46dp"
+                android:background="@drawable/bg_overlay_input"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp"
+                android:hint="Спроси Даника…"
+                android:textSize="14sp"
+                android:textColor="#182338"
+                android:textColorHint="#6B7C96"
+                android:singleLine="true"
+                android:imeOptions="actionSend" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnOverlaySend"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginStart="6dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minWidth="0dp"
+                android:text="➤"
+                android:textSize="18sp" />
+        </LinearLayout>
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

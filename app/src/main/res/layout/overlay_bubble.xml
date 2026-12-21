@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/bubbleRoot"
+    android:layout_width="102dp"
+    android:layout_height="120dp"
+    android:paddingTop="8dp"
+    android:paddingEnd="8dp">
+
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/bubbleCard"
+        android:layout_width="88dp"
+        android:layout_height="108dp"
+        android:layout_gravity="bottom|start"
+        app:cardBackgroundColor="#FFFFFF"
+        app:cardCornerRadius="26dp"
+        app:cardElevation="6dp"
+        app:strokeColor="#B9D4FF"
+        app:strokeWidth="2dp">
+
+        <com.danik.helper.view.DanikView
+            android:id="@+id/bubbleDanik"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+    </com.google.android.material.card.MaterialCardView>
+
+    <TextView
+        android:id="@+id/btnBubbleClose"
+        android:layout_width="30dp"
+        android:layout_height="30dp"
+        android:layout_gravity="top|end"
+        android:background="@drawable/bg_circle_red"
+        android:gravity="center"
+        android:text="✕"
+        android:textColor="#FFFFFF"
+        android:textSize="15sp"
+        android:textStyle="bold"
+        android:contentDescription="Скрыть Даника" />
+</FrameLayout>

@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="?attr/colorSurface"
+    android:paddingStart="12dp"
+    android:paddingEnd="12dp"
+    android:paddingTop="8dp">
+
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:scrollbars="none">
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/filesChips"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:singleLine="true">
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipFilesRoot" style="@style/Widget.Material3.Chip.Assist"
+                android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🏠 Весь телефон" />
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipFilesDownload" style="@style/Widget.Material3.Chip.Assist"
+                android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="⬇️ Загрузки" />
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipFilesDCIM" style="@style/Widget.Material3.Chip.Assist"
+                android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="📷 DCIM" />
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipFilesDocs" style="@style/Widget.Material3.Chip.Assist"
+                android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="📄 Документы" />
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipFilesPictures" style="@style/Widget.Material3.Chip.Assist"
+                android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🖼 Картинки" />
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipFilesMusic" style="@style/Widget.Material3.Chip.Assist"
+                android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🎵 Музыка" />
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipFilesMovies" style="@style/Widget.Material3.Chip.Assist"
+                android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🎬 Видео" />
+        </com.google.android.material.chip.ChipGroup>
+    </HorizontalScrollView>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginTop="4dp">
+        <TextView
+            android:id="@+id/txtCurrentPath"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="wrap_content"
+            android:singleLine="true"
+            android:ellipsize="start"
+            android:textSize="13.5sp"
+            android:textStyle="bold"
+            android:textColor="?attr/colorOnSurface" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnUpDir"
+            style="@style/SmallBtnTonal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="⬆ Вверх" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/txtFilesHint"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:textSize="12sp"
+        android:textColor="?attr/colorOnSurfaceVariant"
+        android:text="Папки и файлы на телефоне. Удерживай файл, чтобы поделиться или удалить." />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginTop="6dp"
+        android:layout_marginBottom="6dp">
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnGrantAllFiles"
+            style="@style/SmallBtnTonal"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="4dp"
+            android:text="🔓 Доступ ко всем файлам" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnRefreshFiles"
+            style="@style/SmallBtnTonal"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:text="🔄 Обновить" />
+    </LinearLayout>
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/filesRecycler"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingBottom="10dp" />
+</LinearLayout>
