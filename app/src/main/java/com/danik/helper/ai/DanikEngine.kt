@@ -45,6 +45,7 @@ class DanikEngine(
     @Volatile private var activeCall: Call? = null
 
     private var danceUntilMs = 0L
+    private var danceForever = false
     private var talkUntilMs = 0L
     private var walkUntilMs = 0L
     private var thinking = false
@@ -122,7 +123,7 @@ class DanikEngine(
     fun computeMode(): DanikView.Mode {
         val now = System.currentTimeMillis()
         return when {
-            now < danceUntilMs -> DanikView.Mode.DANCE
+            danceForever || now < danceUntilMs -> DanikView.Mode.DANCE
             streaming -> DanikView.Mode.TALK
             voice.isSpeakingNow -> DanikView.Mode.TALK
             now < talkUntilMs -> DanikView.Mode.TALK
@@ -139,7 +140,8 @@ class DanikEngine(
         when (mode) {
             DanikView.Mode.DANCE -> {
                 title = "Даник танцует! 🕺"
-                subtitle = "Оцени движения! Скажи «Хватит танцевать», чтобы остановить 😄"
+                subtitle = if (danceForever) "Бесконечный танец Даника! Скажи «Хватит танцевать», чтобы остановить 🔁"
+                else "Оцени движения! Скажи «Хватит танцевать», чтобы остановить 😄"
             }
             DanikView.Mode.WALK -> {
                 title = "Даник марширует 🚶"
@@ -176,6 +178,19 @@ class DanikEngine(
         emitVisualIfNeeded(force = true)
     }
 
+    fun isEndlessDance(): Boolean = danceForever
+
+    fun toggleEndlessDance() {
+        if (danceForever) {
+            stopDance()
+        } else {
+            danceForever = true
+            talkUntilMs = 0L
+            walkUntilMs = 0L
+            emitVisualIfNeeded(force = true)
+        }
+    }
+
     fun marchFor(durationMs: Long = 5000L) {
         walkUntilMs = System.currentTimeMillis() + durationMs
         danceUntilMs = 0L
@@ -183,6 +198,7 @@ class DanikEngine(
     }
 
     private fun stopDance() {
+        danceForever = false
         danceUntilMs = 0L
         walkUntilMs = 0L
         emitVisualIfNeeded(force = true)
@@ -238,6 +254,48 @@ class DanikEngine(
             return
         }
 
+        // Weather command (Open-Meteo, бесплатно и без ключа!)
+        val weatherToken = Regex("погод[аыуео]?\\b")
+        if (weatherToken.containsMatchIn(low) && low.length <= 95) {
+            var rawCity = ""
+            val m1 = Regex("погод\\w*\\s+(?:в|во)\\s+(.+)").find(low)
+            if (m1 != null) {
+                rawCity = m1.groupValues[1]
+            } else {
+                val m2 = Regex("(?:в|во)\\s+([а-яёa-z][а-яёa-z\\- ]*)").find(low)
+                if (m2 != null) rawCity = m2.groupValues[1]
+            }
+            val cleanedCity = rawCity.substringBefore(",")
+                .substringBefore(" сегодня").substringBefore(" сейчас")
+                .trim().trim('.', '!', '?', '«', '»', '"')
+                .replace(Regex("[^\\p{L} \\-]"), "").trim()
+            handleWeatherQuery(if (cleanedCity.length >= 2) cleanedCity else prefs.weatherCity)
+            return
+        }
+
+        // Find phone loudly ("Найди телефон", "Где мой телефон — позови", "Сигнал найти телефон")
+        if (low.contains("найди телефон") || low.contains("позови телефон") || low.contains("телефон потерял") ||
+            (low.contains("где телефон") && low.length < 40)
+        ) {
+            val msg = "Поднимаю шум и включаю фонарик на 5 секунд — ищи, я здесь! 📣🔦"
+            com.danik.helper.SoundHelper.signalFindPhone(appCtx)
+            speakLocal(msg, forceSpeak = true)
+            return
+        }
+
+        // Voice/text translate command: «Переведи на английский: добро пожаловать»
+        if (low.trim().startsWith("переведи") && (low.contains("англий") || low.contains("русск"))) {
+            val toEn = low.contains("англий")
+            var body = text.trim().removePrefix("Переведи").trim()
+            val cleanBody = body.replace(Regex("^(?:на\\s+)?(?:английский|русский)\\s*[:,-]?\\s*", RegexOption.IGNORE_CASE), "")
+                .replace(Regex("\\s+(?:на\\s+)?(?:английский|русский)[.!?]*$", RegexOption.IGNORE_CASE), "")
+                .trim()
+            if (cleanBody.isNotBlank()) {
+                askTranslation(cleanBody, toEnglish = toEn)
+                return
+            }
+        }
+
         val localReply = tryLocal(text, low)
         if (localReply != null) {
             speakLocal(localReply)
@@ -274,6 +332,112 @@ class DanikEngine(
         }, 1300L)
     }
 
+    fun announceResult(text: String, danceMs: Long = 0L) {
+        if (danceMs > 0) danceFor(danceMs)
+        speakLocal(text)
+    }
+
+    fun askAiTask(displayText: String, taskPrompt: String) {
+        if (Looper.myLooper() != Looper.getMainLooper()) {
+            main.post { askAiTask(displayText, taskPrompt) }
+            return
+        }
+        genCounter.incrementAndGet()
+        try { activeCall?.cancel() } catch (_: Exception) {}
+        thinking = false
+        streaming = false
+        messages.add(ChatMessage(text = displayText, isUser = true))
+        aiHistory.add(Pair("user", displayText.take(1200)))
+        trimHistory()
+        notifyMessages()
+        askAiStreaming(displayText, taskPrompt)
+    }
+
+    fun askTranslation(text: String, toEnglish: Boolean) {
+        if (Looper.myLooper() != Looper.getMainLooper()) {
+            main.post { askTranslation(text, toEnglish) }
+            return
+        }
+        val target = if (toEnglish) "английский" else "русский"
+        val display = "${if (toEnglish) "🇬🇧" else "🇷🇺"} Переведи на $target:\n$text"
+        genCounter.incrementAndGet()
+        try { activeCall?.cancel() } catch (_: Exception) {}
+        thinking = true
+        streaming = false
+        messages.add(ChatMessage(text = display, isUser = true))
+        notifyMessages()
+
+        val arr = JSONArray()
+        arr.put(JSONObject().put("role", "system").put("content", prefs.buildSystemPrompt() + "\n\nПрямо сейчас работает режим ПЕРЕВОДЧИКА: переведи пользовательский текст на $target язык точно и естественно. Выдай ТОЛЬКО готовый перевод без комментариев, префиксов вроде «Перевод:» и без рассуждений. Не рассказывай про себя в этом ответе."))
+        arr.put(JSONObject().put("role", "user").put("content", text))
+
+        val placeholder = ChatMessage(text = "Перевожу на $target язык… 🌍", isUser = false)
+        messages.add(placeholder)
+        notifyMessages()
+        emitVisualIfNeeded(force = true)
+        val myGen = genCounter.get()
+        worker.execute {
+            try {
+                val res = aiClient.chatStream(
+                    messages = arr,
+                    isCancelled = { myGen != genCounter.get() },
+                    registerCall = { c -> if (myGen == genCounter.get()) activeCall = c else c.cancel() },
+                    onPartial = { partial ->
+                        main.post {
+                            if (myGen == genCounter.get()) {
+                                placeholder.text = partial
+                                thinking = false
+                                streaming = true
+                                notifyMessagesThrottled()
+                            }
+                        }
+                    }
+                )
+                main.post {
+                    if (myGen != genCounter.get()) return@post
+                    placeholder.text = cleanDisplayTags(res).trim()
+                    thinking = false
+                    streaming = false
+                    notifyMessages()
+                    talkUntilMs = System.currentTimeMillis() + 5000L
+                    emitVisualIfNeeded(force = true)
+                    voice.speak(placeholder.text, force = false)
+                }
+            } catch (e: Exception) {
+                main.post {
+                    if (myGen != genCounter.get()) return@post
+                    placeholder.text = "Не получилось перевести сейчас (${e.message?.take(120) ?: "нет связи"}). Проверь интернет и попробуй ещё раз 🌍"
+                    thinking = false
+                    streaming = false
+                    notifyMessages()
+                    emitVisualIfNeeded(force = true)
+                }
+            }
+        }
+    }
+
+    private fun handleWeatherQuery(city: String) {
+        prefs.weatherCity = city
+        thinking = true
+        emitVisualIfNeeded(force = true)
+        val placeholder = ChatMessage(text = "Смотрю погоду в «$city»… 🌤", isUser = false)
+        messages.add(placeholder)
+        notifyMessages()
+        worker.execute {
+            val res = com.danik.helper.WeatherClient.getWeatherText(city)
+            main.post {
+                placeholder.text = res
+                thinking = false
+                aiHistory.add(Pair("assistant", res.take(600)))
+                trimHistory()
+                notifyMessages()
+                talkUntilMs = System.currentTimeMillis() + 6500L
+                emitVisualIfNeeded(force = true)
+                voice.speak(res, force = false)
+            }
+        }
+    }
+
     private fun handleScreenQuestion(question: String, forceSpeak: Boolean, knownText: String? = null) {
         if (DanikAccessibilityService.instance == null) {
             speakLocal(PhoneActions.noA11yHint(), forceSpeak = forceSpeak)
@@ -286,6 +450,34 @@ class DanikEngine(
         }
         val prompt = "Пользователь спрашивает про свой экран телефона: «$question»\nВот видимый текст на экране (через спец. возможности):\n---\n$txt\n---\nОтветь как Даник коротко (2–5 предложений) и по-человечески, что сейчас на экране. Никогда не говори, что ты не Даник."
         askAiStreaming("Посмотри, что на моём экране", prompt, forceSpeak)
+    }
+
+    private fun wordsToNumbers(input: String): String {
+        var out = input
+        val pairs = listOf(
+            "полчаса" to "30 минут",
+            "полминуты" to "30 секунд",
+            "тридцать" to "30",
+            "пятнадцать" to "15",
+            "двадцать" to "20",
+            "десять" to "10",
+            "восемь" to "8",
+            "девять" to "9",
+            "четыре" to "4",
+            "пять" to "5",
+            "шесть" to "6",
+            "семь" to "7",
+            "одну" to "1",
+            "одна" to "1",
+            "три" to "3",
+            "два" to "2",
+            "две" to "2"
+        ).sortedByDescending { it.first.length }
+        for ((w, n) in pairs) {
+            val pattern = "(?<![\\p{L}\\d])" + Regex.escape(w) + "(?![\\p{L}\\d])"
+            out = Regex(pattern).replace(out, n)
+        }
+        return out
     }
 
     // ======================= LOCAL COMMANDS (offline / instant) =======================
@@ -303,8 +495,17 @@ class DanikEngine(
         if (low.contains("танц") || low.contains("танец") || low.contains("танцу") ||
             low.contains("дискотек") || Regex("\\bdance\\b").containsMatchIn(low)
         ) {
-            danceFor(11000L)
-            return LocalBrain.dancePhrases.random()
+            if (low.contains("бесконеч") || low.contains("без остановки") || low.contains("не останавлив")) {
+                danceForever = true
+                danceUntilMs = Long.MAX_VALUE
+                talkUntilMs = 0L
+                emitVisualIfNeeded(force = true)
+                return "Включаю БЕСКОНЕЧНЫЙ танец Даника! Скажи «хватит танцевать» или выключи в «Фишках», когда устанешь 🕺🔁"
+            } else {
+                danceForever = false
+                danceFor(11000L)
+                return LocalBrain.dancePhrases.random()
+            }
         }
 
         // March / steps (uses idle_1..4 frames in march cycle)
@@ -436,6 +637,32 @@ class DanikEngine(
                     notes.takeLast(15).mapIndexed { i, s -> "${i + 1}. $s" }.joinToString("\n")
         }
 
+        // Reminder with custom text: «Напомни через 10 минут выпить воду»
+        val remIdx = low.indexOf("напомни")
+        if (remIdx in 0..18) {
+            val rawAfter = low.substring(remIdx + "напомни".length)
+            val cleaned = wordsToNumbers(rawAfter).trim().removePrefix("через").trim().removePrefix("что").trim().replace(Regex("^минуту\\b"), "1 минуту").replace(Regex("^секунду\\b"), "1 секунду")
+            // Split duration (first part with number/words of time) from reminder text
+            val durRegex = Regex("^((?:\\d+\\s*(?:час\\w*|ч\\b|минут\\w*|мин\\w*|секунд\\w*|сек\\w*))+)\\s+(.+)$")
+            val dm = durRegex.find(cleaned)
+            if (dm != null) {
+                val durStr = dm.groupValues[1]
+                val what = dm.groupValues[2].trim()
+                val secs = LocalBrain.parseDurationSeconds(durStr, 60L)
+                TimerManager.start(appCtx, secs, "Напоминание: $what") { emitVisualIfNeeded(force = true) }
+                emitVisualIfNeeded(force = true)
+                val mPart = secs / 60
+                val sPart = secs % 60
+                val label = if (mPart > 0) "$mPart мин" + (if (sPart > 0) " $sPart сек" else "") else "$sPart сек"
+                return "Будильник-напоминалка стоит! Через $label напомню: «$what»! 💛⏱"
+            } else {
+                val secs = LocalBrain.parseDurationSeconds(cleaned, 60L)
+                TimerManager.start(appCtx, secs, "Напоминание: делай своё дело!") { emitVisualIfNeeded(force = true) }
+                emitVisualIfNeeded(force = true)
+                return "Поставил напоминание на ${secs} сек! Скажи «Напомни через 10 минут попить воды», чтобы я записал, что именно напомнить 😉"
+            }
+        }
+
         // Timer (cancel first, then start)
         if (low.contains("таймер") && (low.contains("отмени") || low.contains("стоп") || low.contains("выключи") || low.contains("сбрось"))) {
             TimerManager.cancel()
@@ -443,7 +670,7 @@ class DanikEngine(
             return "Таймер выключил! Больше не пищит 🔕"
         }
         if (low.contains("таймер")) {
-            val secs = LocalBrain.parseDurationSeconds(low, 60L)
+            val secs = LocalBrain.parseDurationSeconds(wordsToNumbers(low), 60L)
             TimerManager.start(appCtx, secs, "Таймер от Даника") {
                 emitVisualIfNeeded(force = true)
             }

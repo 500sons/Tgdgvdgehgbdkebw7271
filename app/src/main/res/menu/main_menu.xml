@@ -1,6 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
-    <item android:id="@+id/action_tts" android:title="Голос" android:icon="@drawable/ic_volume_off" app:showAsAction="ifRoom" />
-    <item android:id="@+id/action_overlay" android:title="Пузырь" android:icon="@drawable/ic_bubble" app:showAsAction="ifRoom" />
+    <item
+        android:id="@+id/action_tts"
+        android:icon="@drawable/ic_volume_off"
+        android:title="Голос"
+        app:showAsAction="ifRoom" />
+    <item
+        android:id="@+id/action_overlay"
+        android:icon="@drawable/ic_bubble"
+        android:title="Пузырь"
+        app:showAsAction="ifRoom" />
 </menu>

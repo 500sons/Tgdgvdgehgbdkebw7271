@@ -4,7 +4,6 @@ import android.app.Notification
 import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
-import android.content.ContextWrapper
 import android.content.Intent
 import android.graphics.PixelFormat
 import android.os.Build
@@ -22,8 +21,6 @@ import android.view.inputmethod.EditorInfo
 import android.widget.EditText
 import android.widget.ScrollView
 import android.widget.TextView
-import androidx.core.content.ContextCompat
-import com.danik.helper.ChatMessage
 import com.danik.helper.DanikApp
 import com.danik.helper.DanikPrefs
 import com.danik.helper.MainActivity
@@ -31,6 +28,7 @@ import com.danik.helper.R
 import com.danik.helper.ai.DanikEngine
 import com.danik.helper.control.PhoneActions
 import com.danik.helper.view.DanikView
+import com.danik.helper.voice.VoiceCommandListener
 import kotlin.math.abs
 
 class FloatingDanikService : Service() {
@@ -61,6 +59,8 @@ class FloatingDanikService : Service() {
     private var overlaySub: TextView? = null
     private var replyScroll: ScrollView? = null
     private var panelAdded = false
+
+    private var voiceListener: VoiceCommandListener? = null
 
     private val main = Handler(Looper.getMainLooper())
     private var stopping = false
@@ -114,7 +114,7 @@ class FloatingDanikService : Service() {
         val pi = PendingIntent.getActivity(this, 11, openIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val notif = Notification.Builder(this, CHANNEL_ID)
             .setContentTitle("Даник рядом с тобой 🫧")
-            .setContentText("Пузырь поверх приложений работает. Нажми ✕ на пузыре, чтобы скрыть.")
+            .setContentText("Пузырь поверх приложений работает. Нажми 🎙 — голосовая команда, ✕ — скрыть.")
             .setSmallIcon(R.drawable.ic_stat_danik)
             .setContentIntent(pi)
             .setOngoing(true)
@@ -150,7 +150,6 @@ class FloatingDanikService : Service() {
             bubbleDanik = root.findViewById(R.id.bubbleDanik)
             bubbleDanik?.setMode(engine.computeMode())
 
-            // Bubble size from settings
             val scale = when (prefs.bubbleSize) {
                 0 -> 0.82f
                 2 -> 1.2f
@@ -217,6 +216,9 @@ class FloatingDanikService : Service() {
             root.findViewById<View>(R.id.btnBubbleClose).setOnClickListener {
                 hideEverything()
             }
+            root.findViewById<View>(R.id.btnBubbleMic)?.setOnClickListener {
+                startOverlayVoiceInput(fromBubble = true)
+            }
 
             wm.addView(root, params)
             bubbleAdded = true
@@ -224,6 +226,64 @@ class FloatingDanikService : Service() {
             PhoneActions.toast(this, "Не удалось показать пузырь: проверь разрешение «Поверх приложений»")
             prefs.overlayEnabled = false
             stopSelf()
+        }
+    }
+
+    private fun startOverlayVoiceInput(fromBubble: Boolean) {
+        try {
+            if (voiceListener == null) {
+                voiceListener = VoiceCommandListener(
+                    this,
+                    onState = { listening, statusText ->
+                        main.post {
+                            if (panelAdded) {
+                                overlaySub?.text = statusText
+                            } else {
+                                if (listening) {
+                                    bubbleDanik?.setMode(DanikView.Mode.THINK)
+                                } else {
+                                    bubbleDanik?.setMode(engine.computeMode())
+                                }
+                                if (listening || statusText.contains("Слушаю") || statusText.contains("Не расслышал")) {
+                                    PhoneActions.toast(this@FloatingDanikService, statusText)
+                                }
+                            }
+                        }
+                    },
+                    onText = { text ->
+                        main.post {
+                            if (text.isNotBlank()) {
+                                try { app_engineSend(text) } catch (_: Exception) {}
+                            }
+                        }
+                    }
+                )
+            }
+            val vl = voiceListener!!
+            if (!vl.hasPermission()) {
+                PhoneActions.toast(this@FloatingDanikService, "Нужно 1 раз разрешить микрофон Данику! Сейчас открою настройку 🎙")
+                val intent = Intent(this, MainActivity::class.java).apply {
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    putExtra("request_mic", true)
+                    putExtra("open_phone_tab", true)
+                }
+                startActivity(intent)
+                return
+            }
+            if (fromBubble) {
+                bubbleDanik?.setMode(DanikView.Mode.THINK)
+            }
+            vl.start()
+        } catch (e: Exception) {
+            PhoneActions.toast(this, "Голосовой ввод не запустился: ${e.localizedMessage ?: "ошибка"}")
+        }
+    }
+
+    private fun app_engineSend(text: String) {
+        engine.send(text)
+        if (text.lowercase().contains("танц")) {
+            bubbleDanik?.setMode(DanikView.Mode.DANCE)
+            panelDanik?.setMode(DanikView.Mode.DANCE)
         }
     }
 
@@ -246,6 +306,10 @@ class FloatingDanikService : Service() {
             v.findViewById<View>(R.id.btnOvBack).setOnClickListener { PhoneActions.toast(this, PhoneActions.pressBack(this)) }
             v.findViewById<View>(R.id.btnOvApp).setOnClickListener {
                 startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            }
+
+            v.findViewById<View>(R.id.btnOverlayMic)?.setOnClickListener {
+                startOverlayVoiceInput(fromBubble = false)
             }
 
             val edit = v.findViewById<EditText>(R.id.editOverlayInput)
@@ -323,6 +387,8 @@ class FloatingDanikService : Service() {
     }
 
     private fun teardownViews() {
+        try { voiceListener?.cancel() } catch (_: Exception) {}
+        voiceListener = null
         closePanelInternal()
         bubbleView?.let {
             try { if (bubbleAdded) wm.removeView(it) } catch (_: Exception) {}

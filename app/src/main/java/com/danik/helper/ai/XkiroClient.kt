@@ -64,7 +64,8 @@ class XkiroClient(private val prefs: DanikPrefs) {
                     return reply
                 }
             } catch (e: ModelFailException) {
-                errors.add("$model [${e.code}] ${e.message.take(110)}")
+                val safeM = e.message.replace(prefs.apiKey, "***")
+                errors.add("$model [${e.code}] ${safeM.take(110)}")
                 if (model == pPrimary && (e.quotaOrRate || e.code in intArrayOf(429, 500, 502, 503, 504))) {
                     // Remember quota exhausted for 5 minutes so subsequent messages don't wait on 503
                     prefs.primaryCooldownUntil = System.currentTimeMillis() + 5 * 60 * 1000L
@@ -72,12 +73,13 @@ class XkiroClient(private val prefs: DanikPrefs) {
                 if (e.code == 401 || e.code == 403) {
                     throw ModelFailException(
                         e.code,
-                        "Даник: ключ API не подошёл (ошибка ${e.code}). Скорее всего ключ уже сброшен — вставь новый ключ во вкладке «Настройки» и нажми «Сохранить настройки ИИ»! 🔑"
+                        "Даник: встроенный ключ API не прошёл проверку (ошибка ${e.code}). Ключ уже отозван или у него закончился доступ — его нужно обновить в коде приложения и пересобрать APK. Но танцы, погода, заметки и управление телефоном работают и без этого! 🔑"
                     )
                 }
             } catch (e: Exception) {
                 if (isCancelled()) throw ModelFailException(0, "Отменено")
-                errors.add("$model [сеть] ${e.localizedMessage ?: e.javaClass.simpleName}")
+                val em = (e.localizedMessage ?: e.javaClass.simpleName).replace(prefs.apiKey, "***")
+                errors.add("$model [сеть] $em")
             }
         }
         val detail = errors.joinToString("\n")
@@ -118,7 +120,7 @@ class XkiroClient(private val prefs: DanikPrefs) {
         response.use { resp ->
             if (resp.code !in 200..299) {
                 val raw = try { resp.body?.string() ?: "" } catch (_: Exception) { "" }
-                val msg = extractErrorText(raw) ?: raw.take(160)
+                val msg = (extractErrorText(raw) ?: raw.take(160)).replace(prefs.apiKey, "***")
                 val quota = resp.code == 429 || resp.code == 503 || msg.contains("quota", true) || msg.contains("usage", true) || msg.contains("лимит", true)
                 throw ModelFailException(resp.code, msg, quota)
             }

@@ -129,10 +129,11 @@ class DanikView @JvmOverloads constructor(
                 dy = -(abs(sin(elapsed / 135.0 * Math.PI)) * h * 0.022).toFloat()
             }
             Mode.DANCE -> {
+                val period = danceFrameMs.coerceAtLeast(45L)
                 frames = danceFrames!!
-                idx = ((elapsed / 150).toInt()) % 4
-                dy = -(abs(sin(elapsed / 230.0 * Math.PI)) * h * 0.075).toFloat()
-                rot = (sin(elapsed / 200.0) * 7.5).toFloat()
+                idx = ((elapsed / period).toInt()) % 4
+                dy = -(abs(sin(elapsed.toDouble() / (period * 1.5) * Math.PI)) * h * 0.075).toFloat()
+                rot = (sin(elapsed.toDouble() / (period * 1.3)) * 7.5).toFloat()
             }
             Mode.THINK -> {
                 frames = idleFrames!!
@@ -208,5 +209,8 @@ class DanikView @JvmOverloads constructor(
 
     companion object {
         private val cache = HashMap<Int, Bitmap>()
+
+        @Volatile
+        var danceFrameMs: Long = 150L
     }
 }

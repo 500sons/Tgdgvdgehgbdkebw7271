@@ -7,7 +7,7 @@ class DanikPrefs(private val ctx: Context) {
     private val sp = ctx.getSharedPreferences("danik_prefs", Context.MODE_PRIVATE)
 
     companion object {
-        // Ключ и модели вставлены в код по просьбе автора (можно поменять прямо в настройках приложения)
+        // Встроенный ключ и модели зашиты скрытно внутри кода — НЕ показываются в интерфейсе приложения!
         const val DEFAULT_API_KEY = "sk-xt-29e928165902a255a0868e88c343fb86d96429afa4e3a0fe"
         const val DEFAULT_BASE_URL = "https://api.xkiro.com/v1"
         const val DEFAULT_MODEL_1 = "meta/muse-ember-1.1:free"
@@ -18,21 +18,17 @@ class DanikPrefs(private val ctx: Context) {
         const val GITHUB_ACTIONS_URL = "https://github.com/500sons/Tgdgvdgehgbdkebw7271/actions"
     }
 
-    var apiKey: String
-        get() = sp.getString("api_key", DEFAULT_API_KEY) ?: DEFAULT_API_KEY
-        set(v) = sp.edit().putString("api_key", v.trim()).apply()
+    val apiKey: String
+        get() = DEFAULT_API_KEY
 
-    var baseUrl: String
-        get() = sp.getString("base_url", DEFAULT_BASE_URL) ?: DEFAULT_BASE_URL
-        set(v) = sp.edit().putString("base_url", v.trim()).apply()
+    val baseUrl: String
+        get() = DEFAULT_BASE_URL
 
-    var modelPrimary: String
-        get() = sp.getString("model_primary", DEFAULT_MODEL_1) ?: DEFAULT_MODEL_1
-        set(v) = sp.edit().putString("model_primary", v.trim()).apply()
+    val modelPrimary: String
+        get() = DEFAULT_MODEL_1
 
-    var modelFallback: String
-        get() = sp.getString("model_fallback", DEFAULT_MODEL_2) ?: DEFAULT_MODEL_2
-        set(v) = sp.edit().putString("model_fallback", v.trim()).apply()
+    val modelFallback: String
+        get() = DEFAULT_MODEL_2
 
     var overlayEnabled: Boolean
         get() = sp.getBoolean("overlay_enabled", false)
@@ -54,6 +50,14 @@ class DanikPrefs(private val ctx: Context) {
     var primaryCooldownUntil: Long
         get() = sp.getLong("primary_cooldown_until", 0L)
         set(v) = sp.edit().putLong("primary_cooldown_until", v).apply()
+
+    var weatherCity: String
+        get() = sp.getString("weather_city", "Москва") ?: "Москва"
+        set(v) = sp.edit().putString("weather_city", v.trim().ifBlank { "Москва" }).apply()
+
+    var danceTempo: Int // 0 = slow, 1 = normal, 2 = fast
+        get() = sp.getInt("dance_tempo", 1)
+        set(v) = sp.edit().putInt("dance_tempo", v).apply()
 
     fun getNotes(): MutableList<String> {
         val raw = sp.getString("notes_json", "[]") ?: "[]"

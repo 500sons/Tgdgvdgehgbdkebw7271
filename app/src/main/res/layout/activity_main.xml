@@ -35,6 +35,13 @@
             android:visibility="gone" />
 
         <include
+            android:id="@+id/pageTools"
+            layout="@layout/page_tools"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone" />
+
+        <include
             android:id="@+id/pageFiles"
             layout="@layout/page_files"
             android:layout_width="match_parent"
@@ -54,5 +61,6 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="?attr/colorSurface"
+        app:labelVisibilityMode="labeled"
         app:menu="@menu/bottom_nav_menu" />
 </LinearLayout>

@@ -128,10 +128,24 @@
                 android:singleLine="true"
                 android:imeOptions="actionSend" />
             <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnOverlayMic"
+                android:layout_width="46dp"
+                android:layout_height="48dp"
+                android:layout_marginStart="4dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minWidth="0dp"
+                android:contentDescription="Голосовая команда Данику"
+                app:icon="@drawable/ic_mic"
+                app:iconPadding="0dp"
+                app:iconTint="?attr/colorOnSecondaryContainer"
+                app:backgroundTint="?attr/colorSecondaryContainer" />
+
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnOverlaySend"
                 android:layout_width="48dp"
                 android:layout_height="48dp"
-                android:layout_marginStart="6dp"
+                android:layout_marginStart="4dp"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
                 android:minWidth="0dp"

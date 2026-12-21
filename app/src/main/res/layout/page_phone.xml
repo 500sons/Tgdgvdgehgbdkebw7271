@@ -149,6 +149,20 @@
                     android:layout_height="wrap_content"
                     android:text="🔔 Разрешить уведомления" />
                 <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnGrantMic"
+                    style="@style/SmallBtnTonal"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="🎙 Разрешить микрофон (голос в пузыре)" />
+                <TextView
+                    android:id="@+id/txtPermMic"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:textSize="12sp"
+                    android:textColor="?attr/colorOnSurfaceVariant" />
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnIgnoreBattery"
                     style="@style/SmallBtnTonal"
                     android:layout_width="match_parent"

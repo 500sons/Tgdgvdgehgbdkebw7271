@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
+import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -15,13 +16,16 @@ import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
 import android.speech.RecognizerIntent
-import android.text.format.DateFormat
+import android.text.Editable
+import android.text.TextWatcher
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.webkit.MimeTypeMap
 import android.widget.EditText
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
@@ -59,6 +63,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var bottomNav: NavigationBarView
     private lateinit var pageChat: View
     private lateinit var pagePhone: View
+    private lateinit var pageTools: View
     private lateinit var pageFiles: View
     private lateinit var pageSettings: View
 
@@ -76,6 +81,13 @@ class MainActivity : AppCompatActivity() {
     private var pendingEnableOverlay = false
     private var lastOverlayRunning = false
 
+    // Tools state
+    private var allApps: List<Pair<String, String>> = emptyList()
+    private var appsLoaded = false
+    private var appsLoading = false
+    private lateinit var appsAdapter: AppsAdapter
+    private val iconCache = HashMap<String, Drawable?>()
+
     private val engineListener = object : DanikEngine.Listener {
         override fun onMessagesChanged() {
             chatList.post {
@@ -90,6 +102,7 @@ class MainActivity : AppCompatActivity() {
             heroDanik.setMode(mode)
             statusTitle.text = title
             statusSubtitle.text = subtitle
+            updateDanceButtons()
         }
     }
 
@@ -130,10 +143,20 @@ class MainActivity : AppCompatActivity() {
         syncUi()
     }
 
+    private val micPermissionLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        syncUi()
+        if (granted) {
+            toast("Микрофон включён! Теперь жми 🎙 прямо на пузыре Даника поверх любых приложений! 🫧")
+        } else {
+            toast("Без разрешения на микрофон голосовые команды прямо из пузыря работать не будут 😕")
+        }
+    }
+
     private val voiceInputLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (result.resultCode == RESULT_OK) {
             val text = result.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()
             if (!text.isNullOrBlank()) {
+                bottomNav.selectedItemId = R.id.nav_chat
                 showTab(0)
                 engine.send(text)
             }
@@ -147,6 +170,7 @@ class MainActivity : AppCompatActivity() {
         bottomNav = findViewById(R.id.bottomNav)
         pageChat = findViewById(R.id.pageChat)
         pagePhone = findViewById(R.id.pagePhone)
+        pageTools = findViewById(R.id.pageTools)
         pageFiles = findViewById(R.id.pageFiles)
         pageSettings = findViewById(R.id.pageSettings)
 
@@ -171,6 +195,7 @@ class MainActivity : AppCompatActivity() {
 
         setupChatTab()
         setupPhoneTab()
+        setupToolsTab()
         setupFilesTab()
         setupSettingsTab()
 
@@ -178,8 +203,9 @@ class MainActivity : AppCompatActivity() {
             when (item.itemId) {
                 R.id.nav_chat -> showTab(0)
                 R.id.nav_phone -> showTab(1)
-                R.id.nav_files -> showTab(2)
-                R.id.nav_settings -> showTab(3)
+                R.id.nav_tools -> showTab(2)
+                R.id.nav_files -> showTab(3)
+                R.id.nav_settings -> showTab(4)
             }
             true
         }
@@ -187,21 +213,35 @@ class MainActivity : AppCompatActivity() {
         engine.addListener(engineListener)
         lastOverlayRunning = FloatingDanikService.isRunning
         syncUi()
-
-        if (intent.getBooleanExtra("open_files_tab", false)) {
-            intent.removeExtra("open_files_tab")
-            bottomNav.selectedItemId = R.id.nav_files
-            showTab(2)
-        }
+        handleLaunchIntent(intent)
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        if (intent.getBooleanExtra("open_files_tab", false)) {
-            intent.removeExtra("open_files_tab")
-            bottomNav.selectedItemId = R.id.nav_files
-            showTab(2)
+        handleLaunchIntent(intent)
+    }
+
+    private fun handleLaunchIntent(intent: Intent?) {
+        if (intent == null) return
+        when {
+            intent.getBooleanExtra("open_files_tab", false) -> {
+                intent.removeExtra("open_files_tab")
+                bottomNav.selectedItemId = R.id.nav_files
+                showTab(3)
+            }
+            intent.getBooleanExtra("request_mic", false) -> {
+                intent.removeExtra("request_mic")
+                intent.removeExtra("open_phone_tab")
+                bottomNav.selectedItemId = R.id.nav_phone
+                showTab(1)
+                main.postDelayed({ requestMicPermission() }, 250L)
+            }
+            intent.getBooleanExtra("open_phone_tab", false) -> {
+                intent.removeExtra("open_phone_tab")
+                bottomNav.selectedItemId = R.id.nav_phone
+                showTab(1)
+            }
         }
     }
 
@@ -224,6 +264,10 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         syncUi()
+        if (::pageTools.isInitialized && pageTools.visibility == View.VISIBLE) {
+            updateTimerLabel()
+            findViewById<TextView>(R.id.txtDeviceInfo).text = PhoneActions.deviceInfo(this)
+        }
     }
 
     override fun onDestroy() {
@@ -244,10 +288,18 @@ class MainActivity : AppCompatActivity() {
     private fun showTab(index: Int) {
         pageChat.visibility = if (index == 0) View.VISIBLE else View.GONE
         pagePhone.visibility = if (index == 1) View.VISIBLE else View.GONE
-        pageFiles.visibility = if (index == 2) View.VISIBLE else View.GONE
-        pageSettings.visibility = if (index == 3) View.VISIBLE else View.GONE
-        if (index == 1 || index == 3) syncUi()
-        if (index == 2) loadFiles()
+        pageTools.visibility = if (index == 2) View.VISIBLE else View.GONE
+        pageFiles.visibility = if (index == 3) View.VISIBLE else View.GONE
+        pageSettings.visibility = if (index == 4) View.VISIBLE else View.GONE
+        if (index == 1 || index == 4) syncUi()
+        if (index == 2) {
+            findViewById<TextView>(R.id.txtDeviceInfo).text = PhoneActions.deviceInfo(this)
+            renderNotes()
+            updateTimerLabel()
+            updateDanceButtons()
+            ensureAppsLoaded()
+        }
+        if (index == 3) loadFiles()
     }
 
     // ---------------- TAB 1: CHAT & DANIK ----------------
@@ -274,7 +326,11 @@ class MainActivity : AppCompatActivity() {
         for (i in 0 until quickChips.childCount) {
             val child = quickChips.getChildAt(i)
             if (child is Chip) {
-                child.setOnClickListener { engine.send(child.text.toString()) }
+                child.setOnClickListener {
+                    val label = child.text.toString()
+                    if (label.startsWith("Погода")) engine.send("Погода в ${prefs.weatherCity}")
+                    else engine.send(label)
+                }
             }
         }
 
@@ -344,6 +400,7 @@ class MainActivity : AppCompatActivity() {
                 } catch (_: Exception) {}
             }
         }
+        findViewById<MaterialButton>(R.id.btnGrantMic).setOnClickListener { requestMicPermission() }
         findViewById<MaterialButton>(R.id.btnIgnoreBattery).setOnClickListener {
             try {
                 simplePermSettingsLauncher.launch(
@@ -418,6 +475,15 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun requestMicPermission() {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+            toast("Микрофон уже разрешён! Жми 🎙 на пузыре или в окошке Даника 🎙")
+        } else {
+            micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+        }
+        syncUi()
+    }
+
     private fun requestOverlayPermissionIntent() {
         try {
             overlayPermLauncher.launch(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
@@ -488,14 +554,292 @@ class MainActivity : AppCompatActivity() {
         val serviceIntent = Intent(this, FloatingDanikService::class.java)
         try {
             ContextCompat.startForegroundService(this, serviceIntent)
-            toast("Плавающий Даник включён! Он летает поверх приложений 🫧")
+            toast("Плавающий Даник включён! Жми 🎙 на пузыре и говори команду голосом 🫧")
         } catch (e: Exception) {
             try { startService(serviceIntent) } catch (_: Exception) {}
         }
         main.postDelayed({ syncUi() }, 350)
     }
 
-    // ---------------- TAB 3: FILES ----------------
+    // ---------------- TAB: TOOLS & NEW FEATURES ----------------
+
+    private fun setupToolsTab() {
+        findViewById<MaterialButton>(R.id.btnEndlessDance).setOnClickListener {
+            engine.toggleEndlessDance()
+            updateDanceButtons()
+        }
+
+        findViewById<ChipGroup>(R.id.danceTempoGroup).setOnCheckedChangeListener { _, checkedId ->
+            if (syncingUi) return@setOnCheckedChangeListener
+            prefs.danceTempo = when (checkedId) {
+                R.id.chipTempoSlow -> 0
+                R.id.chipTempoFast -> 2
+                else -> 1
+            }
+            app.applyDanceTempo()
+            val label = when (prefs.danceTempo) {
+                0 -> "Медленный темп 🐢"
+                2 -> "Быстрый темп ⚡"
+                else -> "Нормальный темп 🎶"
+            }
+            txtRandomText("$label! Попроси Даника станцевать, чтобы оценить 💃")
+        }
+
+        findViewById<MaterialButton>(R.id.btnCoin).setOnClickListener {
+            val r = listOf("Орёл! 🦅", "Решка! 🪙").random()
+            txtRandomText(r)
+        }
+        findViewById<MaterialButton>(R.id.btnDice).setOnClickListener {
+            val n = (1..6).random()
+            txtRandomText("Выпало: ${"⚀⚁⚂⚃⚄⚅"[n - 1]}  $n")
+        }
+        findViewById<MaterialButton>(R.id.btnTellJoke).setOnClickListener {
+            txtRandomText("😄 " + LocalBrain.jokes.random())
+        }
+        findViewById<MaterialButton>(R.id.btnPickRandom).setOnClickListener {
+            val raw = findViewById<EditText>(R.id.editRandomItems).text?.toString().orEmpty()
+            val parts = raw.split(',', ';', '\n').map { it.trim() }.filter { it.isNotEmpty() }
+            if (parts.isEmpty()) {
+                txtRandomText("Впиши хотя бы 2 варианта через запятую — например: пицца, суши, борщ 🍕")
+            } else {
+                val chosen = parts.random()
+                txtRandomText("🎯 Даник выбирает: $chosen!\nПроверка жребия прошла 😎")
+                if (engine.computeMode() != DanikView.Mode.DANCE) engine.announceResult("Я выбираю: $chosen! Договорились! 🎯", danceMs = 4500L)
+            }
+        }
+
+        val editMinutes = findViewById<EditText>(R.id.editTimerMinutes)
+        fun startTimerSec(sec: Long, label: String) {
+            TimerManager.start(this, sec, label) { main.post { updateTimerLabel() } }
+            updateTimerLabel()
+            toast("Таймер запущен! Даник позовёт уведомлением и вибрацией ⏱")
+        }
+        findViewById<MaterialButton>(R.id.btnStartMinutesTimer).setOnClickListener {
+            val mins = editMinutes.text?.toString()?.trim()?.toLongOrNull() ?: 5L
+            val safe = mins.coerceIn(1L, 720L)
+            startTimerSec(safe * 60L, "Таймер на $safe мин")
+        }
+        findViewById<MaterialButton>(R.id.btnTimer1m).setOnClickListener { startTimerSec(60L, "Таймер на 1 мин") }
+        findViewById<MaterialButton>(R.id.btnTimer5m).setOnClickListener { startTimerSec(300L, "Таймер на 5 мин") }
+        findViewById<MaterialButton>(R.id.btnTimer15m).setOnClickListener { startTimerSec(900L, "Таймер на 15 мин") }
+        findViewById<MaterialButton>(R.id.btnStopTimer).setOnClickListener {
+            TimerManager.cancel()
+            updateTimerLabel()
+            toast("Таймер остановлен 🔕")
+        }
+        updateTimerLabel()
+
+        findViewById<MaterialButton>(R.id.btnAddNote).setOnClickListener {
+            val edit = findViewById<EditText>(R.id.editNewNote)
+            val t = edit.text?.toString()?.trim().orEmpty()
+            if (t.isNotEmpty()) {
+                val list = prefs.getNotes()
+                list.add(t)
+                prefs.setNotes(list)
+                edit.setText("")
+                renderNotes()
+                toast("Заметка сохранена! 📝")
+            }
+        }
+        renderNotes()
+
+        val rvApps = findViewById<RecyclerView>(R.id.appsRecycler)
+        appsAdapter = AppsAdapter { pkg, label ->
+            val ok = PhoneActions.launchPackage(this, pkg)
+            if (ok) {
+                toast("Открываю «$label»! 📱")
+                if (prefs.overlayEnabled && !FloatingDanikService.isRunning && Settings.canDrawOverlays(this)) {
+                    main.postDelayed({ doStartOverlayService() }, 1500L)
+                }
+            } else {
+                toast("Не получилось открыть «$label» 😕")
+            }
+        }
+        rvApps.layoutManager = LinearLayoutManager(this)
+        rvApps.adapter = appsAdapter
+
+        findViewById<EditText>(R.id.editAppSearch).addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                filterApps(s?.toString().orEmpty())
+            }
+            override fun afterTextChanged(s: Editable?) {}
+        })
+
+        findViewById<TextView>(R.id.txtDeviceInfo).text = PhoneActions.deviceInfo(this)
+
+        findViewById<MaterialButton>(R.id.btnWeatherBtn).setOnClickListener {
+            bottomNav.selectedItemId = R.id.nav_chat
+            showTab(0)
+            engine.send("Погода в ${prefs.weatherCity}")
+        }
+        findViewById<MaterialButton>(R.id.btnCalendarBtn).setOnClickListener {
+            val (_, msg) = PhoneActions.addCalendarEvent(this)
+            toast(msg)
+        }
+        findViewById<MaterialButton>(R.id.btnFindPhoneSignal).setOnClickListener {
+            SoundHelper.signalFindPhone(this)
+        }
+
+        val editTr = findViewById<EditText>(R.id.editTranslateText)
+        findViewById<MaterialButton>(R.id.btnTrEn).setOnClickListener {
+            val t = editTr.text?.toString()?.trim().orEmpty()
+            if (t.isBlank()) {
+                toast("Впиши сначала текст для перевода ✍️")
+            } else {
+                bottomNav.selectedItemId = R.id.nav_chat
+                showTab(0)
+                engine.askTranslation(t, toEnglish = true)
+            }
+        }
+        findViewById<MaterialButton>(R.id.btnTrRu).setOnClickListener {
+            val t = editTr.text?.toString()?.trim().orEmpty()
+            if (t.isBlank()) {
+                toast("Впиши сначала текст для перевода ✍️")
+            } else {
+                bottomNav.selectedItemId = R.id.nav_chat
+                showTab(0)
+                engine.askTranslation(t, toEnglish = false)
+            }
+        }
+
+        syncDanceTempoChips()
+        updateDanceButtons()
+    }
+
+    private fun txtRandomText(text: String) {
+        val tv = findViewById<TextView>(R.id.txtRandomResult) ?: return
+        tv.text = text
+        tv.animate().cancel()
+        tv.scaleX = 0.94f
+        tv.scaleY = 0.94f
+        tv.animate().scaleX(1f).scaleY(1f).setDuration(160).start()
+    }
+
+    private fun syncDanceTempoChips() {
+        syncingUi = true
+        try {
+            findViewById<Chip>(R.id.chipTempoSlow).isChecked = prefs.danceTempo == 0
+            findViewById<Chip>(R.id.chipTempoNormal).isChecked = prefs.danceTempo == 1
+            findViewById<Chip>(R.id.chipTempoFast).isChecked = prefs.danceTempo == 2
+        } finally {
+            syncingUi = false
+        }
+    }
+
+    private fun updateDanceButtons() {
+        if (!::pageTools.isInitialized) return
+        val btn = findViewById<MaterialButton>(R.id.btnEndlessDance) ?: return
+        btn.text = if (engine.isEndlessDance()) "⏹ Остановить бесконечный танец" else "💃 Танцевать без остановки"
+    }
+
+    private fun updateTimerLabel() {
+        if (!::pageTools.isInitialized) return
+        val tv = findViewById<TextView>(R.id.txtTimerState) ?: return
+        if (TimerManager.isRunning) {
+            val s = TimerManager.remainingSeconds.coerceAtLeast(0L)
+            val mm = s / 60
+            val ss = s % 60
+            tv.text = "⏱ Идёт отсчёт: %02d:%02d — жди звук Даника!".format(mm, ss)
+        } else {
+            tv.text = "Таймер сейчас не идёт 😎 Выбери время ниже!"
+        }
+    }
+
+    private fun renderNotes() {
+        if (!::pageTools.isInitialized) return
+        val container = findViewById<LinearLayout>(R.id.notesContainer) ?: return
+        container.removeAllViews()
+        val notes = prefs.getNotes()
+        if (notes.isEmpty()) {
+            val empty = TextView(this).apply {
+                text = "Пока заметок нет. Напиши выше или скажи Данику в чате: «Запомни купить молоко»! 📝"
+                setTextColor(androidx.core.content.ContextCompat.getColor(this@MainActivity, R.color.m3_on_surface_variant))
+                textSize = 13f
+                setPadding(dp(4), dp(8), dp(4), dp(4))
+            }
+            container.addView(empty)
+            return
+        }
+        for (idx in notes.indices.reversed()) {
+            val noteText = notes[idx]
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(0, dp(3), 0, dp(3))
+            }
+            val label = TextView(this).apply {
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                text = "• $noteText"
+                textSize = 14.5f
+                setTextColor(androidx.core.content.ContextCompat.getColor(this@MainActivity, R.color.m3_on_surface))
+            }
+            val del = MaterialButton(this).apply {
+                layoutParams = LinearLayout.LayoutParams(dp(44), dp(36)).apply { leftMargin = dp(6) }
+                insetTop = 0
+                insetBottom = 0
+                minimumWidth = 0
+                minimumHeight = 0
+                text = "✕"
+                textSize = 14f
+            }
+            del.setOnClickListener {
+                val cur = prefs.getNotes().toMutableList()
+                if (idx < cur.size && cur[idx] == noteText) {
+                    cur.removeAt(idx)
+                    prefs.setNotes(cur)
+                    renderNotes()
+                } else {
+                    prefs.setNotes(cur.filter { it != noteText })
+                    renderNotes()
+                }
+            }
+            row.addView(label)
+            row.addView(del)
+            container.addView(row)
+        }
+    }
+
+    private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
+
+    private fun ensureAppsLoaded() {
+        if (appsLoaded || appsLoading) {
+            filterApps(findViewById<EditText>(R.id.editAppSearch).text?.toString().orEmpty())
+            return
+        }
+        appsLoading = true
+        Thread {
+            val list = ArrayList<Pair<String, String>>()
+            try {
+                val pm = packageManager
+                val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+                val resolved = pm.queryIntentActivities(intent, 0)
+                val seen = HashSet<String>()
+                for (ri in resolved) {
+                    val pkg = ri.activityInfo?.packageName ?: continue
+                    if (seen.contains(pkg)) continue
+                    seen.add(pkg)
+                    val label = try { ri.loadLabel(pm).toString() } catch (_: Exception) { pkg }
+                    list.add(Pair(label, pkg))
+                }
+                list.sortBy { it.first.lowercase(Locale.getDefault()) }
+            } catch (_: Exception) {}
+            main.post {
+                appsLoading = false
+                appsLoaded = true
+                allApps = list
+                filterApps(findViewById<EditText>(R.id.editAppSearch).text?.toString().orEmpty())
+            }
+        }.start()
+    }
+
+    private fun filterApps(query: String) {
+        val q = query.trim().lowercase(Locale.getDefault())
+        val filtered = if (q.isEmpty()) allApps else allApps.filter { it.first.lowercase(Locale.getDefault()).contains(q) }
+        appsAdapter.setItems(filtered)
+    }
+
+    // ---------------- TAB: FILES ----------------
 
     private fun setupFilesTab() {
         filesAdapter = FileAdapter()
@@ -605,7 +949,7 @@ class MainActivity : AppCompatActivity() {
             .show()
     }
 
-    // ---------------- TAB 4: SETTINGS ----------------
+    // ---------------- TAB: SETTINGS (NO API KEY SHOWN HERE!) ----------------
 
     private fun setupSettingsTab() {
         findViewById<MaterialSwitch>(R.id.switchOverlaySettings).setOnCheckedChangeListener { _, checked ->
@@ -628,19 +972,6 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        findViewById<MaterialButton>(R.id.btnResetKey).setOnClickListener {
-            findViewById<EditText>(R.id.editApiKey).setText(DanikPrefs.DEFAULT_API_KEY)
-            findViewById<EditText>(R.id.editBaseUrl).setText(DanikPrefs.DEFAULT_BASE_URL)
-            findViewById<EditText>(R.id.editModelPrimary).setText(DanikPrefs.DEFAULT_MODEL_1)
-            findViewById<EditText>(R.id.editModelFallback).setText(DanikPrefs.DEFAULT_MODEL_2)
-            saveAiFields(showToastMsg = false)
-            prefs.primaryCooldownUntil = 0L
-            toast("Встроенный ключ и модели восстановлены! ✨")
-        }
-        findViewById<MaterialButton>(R.id.btnSaveAiSettings).setOnClickListener {
-            saveAiFields(showToastMsg = true)
-        }
-
         findViewById<MaterialSwitch>(R.id.switchTts).setOnCheckedChangeListener { _, checked ->
             if (!syncingUi) {
                 prefs.ttsEnabled = checked
@@ -652,7 +983,15 @@ class MainActivity : AppCompatActivity() {
             if (!syncingUi) prefs.bootAutoStart = checked
         }
 
-        findViewById<MaterialButton>(R.id.btnTestDance).setOnClickListener { engine.send("Станцуй!") }
+        findViewById<MaterialButton>(R.id.btnSaveWeatherCity).setOnClickListener {
+            val city = findViewById<EditText>(R.id.editWeatherCity).text?.toString()?.trim().orEmpty()
+            if (city.isNotBlank()) {
+                prefs.weatherCity = city
+                toast("Город для погоды сохранён: $city 🌤 Теперь просто говори «Погода» или «Погода» Данику!")
+            } else {
+                toast("Напиши название города, например Москва, Мехико или Сочи")
+            }
+        }
 
         findViewById<MaterialButton>(R.id.btnClearChat).setOnClickListener {
             engine.clearChat()
@@ -660,31 +999,12 @@ class MainActivity : AppCompatActivity() {
         }
         findViewById<MaterialButton>(R.id.btnClearNotes).setOnClickListener {
             prefs.setNotes(emptyList())
+            renderNotes()
             toast("Все заметки Даника очищены 🗑")
         }
         findViewById<MaterialButton>(R.id.btnOpenActions).setOnClickListener {
             PhoneActions.openUrl(this, DanikPrefs.GITHUB_ACTIONS_URL)
         }
-    }
-
-    private fun saveAiFields(showToastMsg: Boolean) {
-        val key = findViewById<EditText>(R.id.editApiKey).text?.toString()?.trim().orEmpty()
-        val url = findViewById<EditText>(R.id.editBaseUrl).text?.toString()?.trim().orEmpty()
-        val m1 = findViewById<EditText>(R.id.editModelPrimary).text?.toString()?.trim().orEmpty()
-        val m2 = findViewById<EditText>(R.id.editModelFallback).text?.toString()?.trim().orEmpty()
-        prefs.apiKey = key.ifBlank { DanikPrefs.DEFAULT_API_KEY }
-        prefs.baseUrl = url.ifBlank { DanikPrefs.DEFAULT_BASE_URL }
-        prefs.modelPrimary = m1.ifBlank { DanikPrefs.DEFAULT_MODEL_1 }
-        prefs.modelFallback = m2.ifBlank { DanikPrefs.DEFAULT_MODEL_2 }
-        prefs.primaryCooldownUntil = 0L
-        if (showToastMsg) toast("Сохранено! Даник использует новые настройки ИИ 😎")
-    }
-
-    private fun fillSettingsFieldsFromPrefs() {
-        findViewById<EditText>(R.id.editApiKey).setText(prefs.apiKey)
-        findViewById<EditText>(R.id.editBaseUrl).setText(prefs.baseUrl)
-        findViewById<EditText>(R.id.editModelPrimary).setText(prefs.modelPrimary)
-        findViewById<EditText>(R.id.editModelFallback).setText(prefs.modelFallback)
     }
 
     // ---------------- SYNC UI ----------------
@@ -706,6 +1026,12 @@ class MainActivity : AppCompatActivity() {
             findViewById<Chip>(R.id.chipSizeSmall).isChecked = prefs.bubbleSize == 0
             findViewById<Chip>(R.id.chipSizeMedium).isChecked = prefs.bubbleSize == 1
             findViewById<Chip>(R.id.chipSizeLarge).isChecked = prefs.bubbleSize == 2
+            findViewById<Chip>(R.id.chipTempoSlow).isChecked = prefs.danceTempo == 0
+            findViewById<Chip>(R.id.chipTempoNormal).isChecked = prefs.danceTempo == 1
+            findViewById<Chip>(R.id.chipTempoFast).isChecked = prefs.danceTempo == 2
+
+            val weatherCityEdit = findViewById<EditText>(R.id.editWeatherCity)
+            if (!weatherCityEdit.hasFocus()) weatherCityEdit.setText(prefs.weatherCity)
 
             val toolbar = findViewById<MaterialToolbar>(R.id.toolbar)
             toolbar.menu.findItem(R.id.action_tts)?.apply {
@@ -714,7 +1040,7 @@ class MainActivity : AppCompatActivity() {
             }
 
             findViewById<TextView>(R.id.txtPermOverlay).text = if (Settings.canDrawOverlays(this)) {
-                "Статус: разрешено ✅ Пузырь ${if (running) "сейчас на экране 🫧" else "сейчас скрыт (включи переключатель ниже)"}."
+                "Статус: разрешено ✅ Пузырь ${if (running) "сейчас на экране 🫧 (жми 🎙 для голосовых команд!)" else "сейчас скрыт (включи переключатель ниже)"}."
             } else {
                 "Статус: пока запрещено ⚠️ Нажми кнопку ниже, чтобы разрешить Данику показываться поверх других приложений."
             }
@@ -733,14 +1059,13 @@ class MainActivity : AppCompatActivity() {
                 "Статус: полный доступ к папкам пока не дан ⚠️ Нажми «Дать доступ ко всем файлам» ниже."
             }
 
-            // Fill AI fields only when user isn't editing them right now (or empty)
-            val apiEdit = findViewById<EditText>(R.id.editApiKey)
-            if (!apiEdit.hasFocus()) {
-                apiEdit.setText(prefs.apiKey)
-                findViewById<EditText>(R.id.editBaseUrl).setText(prefs.baseUrl)
-                findViewById<EditText>(R.id.editModelPrimary).setText(prefs.modelPrimary)
-                findViewById<EditText>(R.id.editModelFallback).setText(prefs.modelFallback)
+            val micOk = ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+            findViewById<TextView>(R.id.txtPermMic).text = if (micOk) {
+                "Статус: микрофон разрешён ✅ Жми 🎙 на пузыре Даника поверх любых приложений и говори «Станцуй!», «Погода», «Открой YouTube»!"
+            } else {
+                "Статус: микрофон пока закрыт. Нажми кнопку выше — и Даник сможет слушать голосовые команды прямо поверх приложений! 🎙"
             }
+            updateDanceButtons()
         } finally {
             syncingUi = false
         }
@@ -774,6 +1099,48 @@ class MainActivity : AppCompatActivity() {
                 val speak = holder.itemView.findViewById<TextView>(R.id.btnSpeak)
                 speak.setOnClickListener { onSpeak(item.text) }
             }
+        }
+    }
+
+    private inner class AppsAdapter(
+        private val onOpen: (pkg: String, label: String) -> Unit
+    ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+        private val items = ArrayList<Pair<String, String>>()
+
+        fun setItems(list: List<Pair<String, String>>) {
+            items.clear()
+            items.addAll(list)
+            notifyDataSetChanged()
+        }
+
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
+            val v = LayoutInflater.from(parent.context).inflate(R.layout.item_app, parent, false)
+            return object : RecyclerView.ViewHolder(v) {}
+        }
+
+        override fun getItemCount(): Int = items.size
+
+        override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
+            val (label, pkg) = items[position]
+            holder.itemView.findViewById<TextView>(R.id.txtAppName).text = label
+            val iv = holder.itemView.findViewById<ImageView>(R.id.imgAppIcon)
+            iv.tag = pkg
+            val cached = iconCache[pkg]
+            if (cached != null) {
+                iv.setImageDrawable(cached)
+            } else {
+                iv.setImageResource(R.mipmap.ic_launcher)
+                Thread {
+                    val d: Drawable? = try { packageManager.getApplicationIcon(pkg) } catch (_: Exception) { null }
+                    main.post {
+                        if (d != null) {
+                            if (iconCache.size < 500) iconCache[pkg] = d
+                            if (iv.tag == pkg) iv.setImageDrawable(d)
+                        }
+                    }
+                }.start()
+            }
+            holder.itemView.setOnClickListener { onOpen(pkg, label) }
         }
     }
 

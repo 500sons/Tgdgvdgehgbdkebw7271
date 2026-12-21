@@ -4,7 +4,6 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.media.RingtoneManager
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -12,7 +11,6 @@ import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
 import androidx.core.app.NotificationCompat
-import com.danik.helper.overlay.FloatingDanikService
 
 object TimerManager {
     const val CHANNEL_ID = "danik_timer_channel"
@@ -28,7 +26,7 @@ object TimerManager {
     private val handler = Handler(Looper.getMainLooper())
     private var tickRunnable: Runnable? = null
 
-    fun start(ctx: Context, seconds: Long, label: String = "Таймер", onChange: (() -> Unit)? = null) {
+    fun start(ctx: Context, seconds: Long, label: String = "Таймер от Даника", onChange: (() -> Unit)? = null) {
         cancel()
         if (seconds <= 0) return
         isRunning = true
@@ -67,19 +65,20 @@ object TimerManager {
                 ctx, 77, openApp,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
+            val isReminder = label.startsWith("Напоминание:")
+            val title = if (isReminder) "Даник напоминает! 💛" else "Даник: время вышло! ⏱"
+            val body = if (isReminder) label.removePrefix("Напоминание:").trim() else label
             val notif = NotificationCompat.Builder(ctx, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_stat_danik)
-                .setContentTitle("Даник: время вышло! ⏱")
-                .setContentText("$label завершён! Даник зовёт тебя!")
+                .setContentTitle(title)
+                .setContentText(body)
+                .setStyle(NotificationCompat.BigTextStyle().bigText(body))
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setAutoCancel(true)
                 .setContentIntent(pi)
                 .build()
             val nm = ctx.getSystemService(NotificationManager::class.java)
             nm.notify(903, notif)
-
-            val uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
-            RingtoneManager.getRingtone(ctx, uri)?.play()
 
             try {
                 val vib: Vibrator? = if (Build.VERSION.SDK_INT >= 31) {
@@ -90,9 +89,6 @@ object TimerManager {
                 }
                 if (Build.VERSION.SDK_INT >= 26) {
                     vib?.vibrate(VibrationEffect.createWaveform(longArrayOf(0, 300, 150, 300), -1))
-                } else {
-                    @Suppress("DEPRECATION")
-                    vib?.vibrate(longArrayOf(0, 300, 150, 300), -1)
                 }
             } catch (_: Exception) {}
         } catch (_: Exception) {}

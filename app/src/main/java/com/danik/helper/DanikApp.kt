@@ -24,6 +24,7 @@ class DanikApp : Application() {
         super.onCreate()
         instance = this
         prefs = DanikPrefs(this)
+        applyDanceTempo()
         createChannels()
         voice = VoiceManager(this, prefs) {
             engine.onTtsSpeakingChanged(voice.isSpeakingNow)
@@ -50,6 +51,14 @@ class DanikApp : Application() {
         }
         nm.createNotificationChannel(overlayCh)
         nm.createNotificationChannel(timerCh)
+    }
+
+    fun applyDanceTempo() {
+        com.danik.helper.view.DanikView.danceFrameMs = when (prefs.danceTempo) {
+            0 -> 240L
+            2 -> 95L
+            else -> 150L
+        }
     }
 
     companion object {

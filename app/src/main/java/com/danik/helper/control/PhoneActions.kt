@@ -444,6 +444,61 @@ object PhoneActions {
         }
     }
 
+    fun launchPackage(ctx: Context, pkg: String): Boolean {
+        return try {
+            val i = ctx.packageManager.getLaunchIntentForPackage(pkg) ?: return false
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            ctx.startActivity(i)
+            true
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    fun addCalendarEvent(ctx: Context): Pair<Boolean, String> {
+        return try {
+            val i = Intent(Intent.ACTION_INSERT).apply {
+                data = android.provider.CalendarContract.Events.CONTENT_URI
+                putExtra(android.provider.CalendarContract.Events.TITLE, "План от Даника")
+                putExtra(android.provider.CalendarContract.EXTRA_EVENT_BEGIN_TIME, System.currentTimeMillis() + 3600_000L)
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            ctx.startActivity(i)
+            Pair(true, "Открыл календарь — добавь детали и сохрани! 📅")
+        } catch (_: Exception) {
+            Pair(false, "Приложение «Календарь» не найдено на телефоне 😕")
+        }
+    }
+
+    fun deviceInfo(ctx: Context): String {
+        return try {
+            val model = "${Build.MANUFACTURER} ${Build.MODEL}".replaceFirstChar { it.uppercaseChar() }
+            val androidVer = "Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})"
+            val am = ctx.getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager
+            val mi = android.app.ActivityManager.MemoryInfo()
+            am.getMemoryInfo(mi)
+            val stat = StatFs(Environment.getExternalStorageDirectory().absolutePath)
+            val dm = ctx.resources.displayMetrics
+            val b = ctx.registerReceiver(null, android.content.IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+            val lvl = b?.getIntExtra(android.os.BatteryManager.EXTRA_LEVEL, -1) ?: -1
+            val sc = b?.getIntExtra(android.os.BatteryManager.EXTRA_SCALE, 100) ?: 100
+            val pct = if (lvl >= 0 && sc > 0) (lvl * 100 / sc) else -1
+            val temp = (b?.getIntExtra(android.os.BatteryManager.EXTRA_TEMPERATURE, -1) ?: -1) / 10f
+            val batLine = if (pct >= 0) {
+                "🔋 Батарея: $pct%" + (if (temp > 0) " • Температура: ${String.format(Locale.getDefault(), "%.1f", temp)}°C" else "")
+            } else "🔋 Батарея: данные скрыты"
+
+            "📱 Модель: $model\n" +
+                    "🤖 Система: $androidVer\n" +
+                    "🧠 Оперативная память: свободно ${formatSize(mi.availMem)} (всего ${formatSize(mi.totalMem)})\n" +
+                    "💾 Хранилище: свободно ${formatSize(stat.availableBytes)} из ${formatSize(stat.totalBytes)}\n" +
+                    "📺 Экран: ${dm.widthPixels}×${dm.heightPixels} пикс. (${dm.densityDpi} dpi)\n" +
+                    batLine
+        } catch (e: Exception) {
+            "Не получилось собрать данные устройства: ${e.localizedMessage}"
+        }
+    }
+
     fun toast(ctx: Context, msg: String) {
         try {
             Toast.makeText(ctx.applicationContext, msg, Toast.LENGTH_LONG).show()

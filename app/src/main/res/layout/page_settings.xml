@@ -64,62 +64,6 @@
             app:cardCornerRadius="24dp" app:cardElevation="1dp" app:contentPadding="16dp">
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:text="🧠 Мозг Даника (xKiro API)" android:textSize="16sp" android:textStyle="bold" android:textColor="?attr/colorOnSurface" />
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp" android:textSize="12sp"
-                    android:text="По умолчанию стоит твой ключ и модели. Если сбросишь ключ — просто вставь новый здесь и нажми «Сохранить»."
-                    android:textColor="?attr/colorOnSurfaceVariant" />
-
-                <com.google.android.material.textfield.TextInputLayout
-                    android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp" android:hint="API ключ xKiro">
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/editApiKey" android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:inputType="textNoSuggestions" android:singleLine="true" android:textSize="13sp" />
-                </com.google.android.material.textfield.TextInputLayout>
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnResetKey" style="@style/SmallBtnTonal"
-                    android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp"
-                    android:text="Вернуть встроенный ключ" />
-
-                <com.google.android.material.textfield.TextInputLayout
-                    android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp" android:hint="Base URL API">
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/editBaseUrl" android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:inputType="textUri" android:singleLine="true" android:textSize="13sp" />
-                </com.google.android.material.textfield.TextInputLayout>
-
-                <com.google.android.material.textfield.TextInputLayout
-                    android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp" android:hint="Основная модель">
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/editModelPrimary" android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:inputType="textNoSuggestions" android:singleLine="true" android:textSize="13sp" />
-                </com.google.android.material.textfield.TextInputLayout>
-
-                <com.google.android.material.textfield.TextInputLayout
-                    android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp" android:hint="Модель при ошибке">
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/editModelFallback" android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:inputType="textNoSuggestions" android:singleLine="true" android:textSize="13sp" />
-                </com.google.android.material.textfield.TextInputLayout>
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnSaveAiSettings"
-                    android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp" android:text="💾 Сохранить настройки ИИ" />
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp"
-            app:cardCornerRadius="24dp" app:cardElevation="1dp" app:contentPadding="16dp">
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
                     android:text="🔊 Голос и поведение" android:textSize="16sp" android:textStyle="bold" android:textColor="?attr/colorOnSurface" />
                 <com.google.android.material.materialswitch.MaterialSwitch
                     android:id="@+id/switchTts"
@@ -130,10 +74,22 @@
                     android:id="@+id/switchBoot"
                     android:layout_width="match_parent" android:layout_height="wrap_content"
                     android:text="Запускать пузырь после перезагрузки" android:textColor="?attr/colorOnSurface" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp" android:textSize="12.5sp" android:textColor="?attr/colorOnSurfaceVariant"
+                    android:text="Погода по умолчанию показывается для города ниже (в чате всегда можно написать «Погода в …»): " />
+                <com.google.android.material.textfield.TextInputLayout
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp" android:hint="Мой город для погоды">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/editWeatherCity"
+                        android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:singleLine="true" android:textSize="14sp" />
+                </com.google.android.material.textfield.TextInputLayout>
                 <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnTestDance" style="@style/SmallBtnTonal"
-                    android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp"
-                    android:text="🕺 Станцуй для проверки!" />
+                    android:id="@+id/btnSaveWeatherCity"
+                    style="@style/SmallBtnTonal"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp" android:text="💾 Сохранить город погоды" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
@@ -147,7 +103,7 @@
                     android:text="ℹ️ О Данике" android:textSize="16sp" android:textStyle="bold" android:textColor="?attr/colorOnSurface" />
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
                     android:layout_marginTop="4dp" android:layout_marginBottom="10dp"
-                    android:text="Helper Danik • Material Design 3 • без root\nКадры твоего рисунка Даника (обрезаны и очищены от фона).\nПомнит заметки, ставит таймеры, открывает приложения и умеет танцевать!"
+                    android:text="Helper Danik • Material Design 3 • без root 🔒\nВстроенный ключ и модели работают автоматически и больше не показываются на экране — их никто не сможет подсмотреть!\nКадры твоего рисунка Даника обрезаны и оживлены."
                     android:textSize="12.5sp" android:textColor="?attr/colorOnSurfaceVariant" />
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
                     <com.google.android.material.button.MaterialButton
@@ -162,7 +118,7 @@
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnOpenActions"
                     android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp" android:text="📦 Скачать APK в GitHub Actions" />
+                    android:layout_marginTop="8dp" android:text="📦 Скачать свежий APK в GitHub Actions" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
     </LinearLayout>

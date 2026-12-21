@@ -1,0 +1,260 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/colorSurface">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="24dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:layout_marginBottom="8dp"
+            android:text="Фишки Даника 🧩"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:textColor="?attr/colorOnSurface" />
+
+        <!-- Dance studio -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            app:cardCornerRadius="24dp" app:cardElevation="1dp" app:contentPadding="16dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="🕺 Танцевальная студия" android:textSize="16sp" android:textStyle="bold" android:textColor="?attr/colorOnSurface" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnEndlessDance"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp" android:text="💃 Танцевать без остановки" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp" android:text="Скорость танца (сразу на Данике и на пузыре):"
+                    android:textSize="13sp" android:textColor="?attr/colorOnSurfaceVariant" />
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/danceTempoGroup"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    app:singleSelection="true" app:selectionRequired="true">
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipTempoSlow" style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Медленно 🐢" />
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipTempoNormal" style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:checked="true" android:text="Норма 🎶" />
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipTempoFast" style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Быстро ⚡" />
+                </com.google.android.material.chip.ChipGroup>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Random fun -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            app:cardCornerRadius="24dp" app:cardElevation="1dp" app:contentPadding="16dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="🎲 Развлечения и случайность" android:textSize="16sp" android:textStyle="bold" android:textColor="?attr/colorOnSurface" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:layout_marginTop="8dp">
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnCoin" style="@style/SmallBtnTonal"
+                        android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                        android:layout_marginEnd="4dp" android:text="🪙 Монетка" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnDice" style="@style/SmallBtnTonal"
+                        android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                        android:layout_marginStart="4dp" android:layout_marginEnd="4dp" android:text="🎲 Кубик" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnTellJoke" style="@style/SmallBtnTonal"
+                        android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                        android:layout_marginStart="4dp" android:text="😄 Шутка" />
+                </LinearLayout>
+                <TextView
+                    android:id="@+id/txtRandomResult"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:gravity="center" android:padding="14dp" android:layout_marginTop="6dp"
+                    android:textSize="22sp" android:textStyle="bold" android:textColor="?attr/colorPrimary"
+                    android:text="Жми кнопку — проверим удачу! 🎲" />
+
+                <EditText
+                    android:id="@+id/editRandomItems"
+                    android:layout_width="match_parent" android:layout_height="48dp"
+                    android:layout_marginTop="4dp" android:hint="Варианты через запятую (пицца, суши, борщ)"
+                    android:singleLine="true" android:textSize="14sp"
+                    android:textColor="?attr/colorOnSurface" android:textColorHint="?attr/colorOnSurfaceVariant" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnPickRandom"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp" android:text="🎯 Даник, выбери за меня!" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Timer -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            app:cardCornerRadius="24dp" app:cardElevation="1dp" app:contentPadding="16dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="⏱ Таймер" android:textSize="16sp" android:textStyle="bold" android:textColor="?attr/colorOnSurface" />
+                <TextView android:id="@+id/txtTimerState"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp" android:textSize="15sp" android:textStyle="bold"
+                    android:textColor="?attr/colorPrimary" android:text="Таймер сейчас не идёт 😎" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="6dp">
+                    <EditText android:id="@+id/editTimerMinutes"
+                        android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp"
+                        android:inputType="number" android:hint="Минуты (например: 5)" android:singleLine="true"
+                        android:textSize="14sp" android:textColor="?attr/colorOnSurface" android:textColorHint="?attr/colorOnSurfaceVariant" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnStartMinutesTimer" style="@style/SmallBtn"
+                        android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp" android:text="Старт" />
+                </LinearLayout>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:layout_marginTop="8dp">
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnTimer1m" style="@style/SmallBtnTonal"
+                        android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                        android:layout_marginEnd="4dp" android:text="1 мин" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnTimer5m" style="@style/SmallBtnTonal"
+                        android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                        android:layout_marginStart="4dp" android:layout_marginEnd="4dp" android:text="5 мин" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnTimer15m" style="@style/SmallBtnTonal"
+                        android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                        android:layout_marginStart="4dp" android:layout_marginEnd="4dp" android:text="15 мин" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnStopTimer" style="@style/SmallBtnTonal"
+                        android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                        android:layout_marginStart="4dp" android:text="⏹ Стоп" />
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Notes -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            app:cardCornerRadius="24dp" app:cardElevation="1dp" app:contentPadding="16dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="📝 Мои заметки" android:textSize="16sp" android:textStyle="bold" android:textColor="?attr/colorOnSurface" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="6dp">
+                    <EditText android:id="@+id/editNewNote"
+                        android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp"
+                        android:hint="Записать что-нибудь…" android:singleLine="true" android:textSize="14sp"
+                        android:textColor="?attr/colorOnSurface" android:textColorHint="?attr/colorOnSurfaceVariant" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnAddNote" style="@style/SmallBtn"
+                        android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp" android:text="Добавить" />
+                </LinearLayout>
+                <LinearLayout android:id="@+id/notesContainer"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="vertical" android:layout_marginTop="6dp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Apps list -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            app:cardCornerRadius="24dp" app:cardElevation="1dp" app:contentPadding="16dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="📱 Приложения на телефоне" android:textSize="16sp" android:textStyle="bold" android:textColor="?attr/colorOnSurface" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp" android:textSize="12sp" android:textColor="?attr/colorOnSurfaceVariant"
+                    android:text="Нажми на любое — Даник сразу его откроет!" />
+                <EditText android:id="@+id/editAppSearch"
+                    android:layout_width="match_parent" android:layout_height="46dp"
+                    android:layout_marginTop="8dp" android:hint="🔍 Поиск приложения…" android:singleLine="true"
+                    android:textSize="14sp" android:textColor="?attr/colorOnSurface" android:textColorHint="?attr/colorOnSurfaceVariant" />
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/appsRecycler"
+                    android:layout_width="match_parent" android:layout_height="280dp"
+                    android:layout_marginTop="4dp"
+                    android:nestedScrollingEnabled="true"
+                    android:overScrollMode="always" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Device passport -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            app:cardCornerRadius="24dp" app:cardElevation="1dp" app:contentPadding="16dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="📊 Паспорт телефона" android:textSize="16sp" android:textStyle="bold" android:textColor="?attr/colorOnSurface" />
+                <TextView android:id="@+id/txtDeviceInfo"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp" android:textSize="14sp" android:lineSpacingExtra="4dp"
+                    android:textColor="?attr/colorOnSurface" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- More tools -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            app:cardCornerRadius="24dp" app:cardElevation="1dp" app:contentPadding="16dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="⚡ Ещё полезные штуки" android:textSize="16sp" android:textStyle="bold" android:textColor="?attr/colorOnSurface" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnWeatherBtn" style="@style/SmallBtnTonal"
+                    android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp"
+                    android:text="🌤 Погода сейчас (без ключа!)" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnCalendarBtn" style="@style/SmallBtnTonal"
+                    android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp"
+                    android:text="📅 Создать событие в календаре" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnFindPhoneSignal" style="@style/SmallBtnTonal"
+                    android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp"
+                    android:text="📣 Сигнал поиска телефона (5 сек громко + фонарик)" />
+
+                <View android:layout_width="match_parent" android:layout_height="1dp"
+                    android:layout_marginTop="12dp" android:layout_marginBottom="10dp"
+                    android:background="?attr/colorOutline" android:alpha="0.2" />
+
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="🌍 Переводчик" android:textSize="15sp" android:textStyle="bold" android:textColor="?attr/colorOnSurface" />
+                <EditText android:id="@+id/editTranslateText"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:minHeight="48dp" android:maxLines="4" android:inputType="textCapSentences|textMultiLine"
+                    android:layout_marginTop="6dp" android:hint="Текст для перевода…" android:textSize="14sp"
+                    android:textColor="?attr/colorOnSurface" android:textColorHint="?attr/colorOnSurfaceVariant" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:layout_marginTop="6dp">
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnTrEn" style="@style/SmallBtnTonal"
+                        android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                        android:layout_marginEnd="4dp" android:text="🇬🇧 На английский" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnTrRu" style="@style/SmallBtnTonal"
+                        android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                        android:layout_marginStart="4dp" android:text="🇷🇺 На русский" />
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>
